@@ -7,7 +7,9 @@ use sp1_sdk::{include_elf, utils, HashableKey, ProverClient, SP1Stdin};
 const GROTH16_ELF: &[u8] = include_elf!("groth16-verifier-program");
 
 /// The ELF for the Fibonacci program.
-const FIBONACCI_ELF: &[u8] = include_elf!("fibonacci-program");
+// const FIBONACCI_ELF: &[u8] = include_elf!("fibonacci-program");
+
+const ADD_ELF: &[u8] = include_elf!("addition-program");
 
 /// Generates the proof, public values, and vkey hash for the Fibonacci program in a format that
 /// can be read by `sp1-verifier`.
@@ -15,18 +17,20 @@ const FIBONACCI_ELF: &[u8] = include_elf!("fibonacci-program");
 /// Returns the proof bytes, public values, and vkey hash.
 fn generate_fibonacci_proof() -> (Vec<u8>, Vec<u8>, String) {
     // Create an input stream and write '20' to it.
-    let n = 20u32;
+    let a = 20u32;
+    let b = 30u32;
 
     // The input stream that the program will read from using `sp1_zkvm::io::read`. Note that the
     // types of the elements in the input stream must match the types being read in the program.
     let mut stdin = SP1Stdin::new();
-    stdin.write(&n);
+    stdin.write(&a);
+    stdin.write(&b);
 
     // Create a `ProverClient`.
     let client = ProverClient::from_env();
 
     // Generate the groth16 proof for the Fibonacci program.
-    let (pk, vk) = client.setup(FIBONACCI_ELF);
+    let (pk, vk) = client.setup(ADD_ELF);
     println!("vk: {:?}", vk.bytes32());
     let proof = client.prove(&pk, &stdin).groth16().run().unwrap();
     (proof.bytes(), proof.public_values.to_vec(), vk.bytes32())
@@ -36,7 +40,6 @@ fn main() {
     // Setup logging.
     utils::setup_logger();
 
-    println!("hihihi");
     // Generate the Fibonacci proof, public values, and vkey hash.
     let (fibonacci_proof, fibonacci_public_values, vk) = generate_fibonacci_proof();
 
