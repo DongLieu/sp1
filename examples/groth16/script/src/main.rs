@@ -36,6 +36,7 @@ fn main() {
     // Setup logging.
     utils::setup_logger();
 
+    println!("hihihi");
     // Generate the Fibonacci proof, public values, and vkey hash.
     let (fibonacci_proof, fibonacci_public_values, vk) = generate_fibonacci_proof();
 
