@@ -59,7 +59,7 @@ pub(crate) fn get_rust_compiler_flags(args: &BuildArgs, version: &semver::Versio
         "passes=loweratomic"
     };
 
-    let rust_flags = [
+    let mut rust_flags = vec![
         "-C",
         atomic_lower_pass,
         "-C",
@@ -70,13 +70,18 @@ pub(crate) fn get_rust_compiler_flags(args: &BuildArgs, version: &semver::Versio
         "panic=abort",
         "--cfg",
         "getrandom_backend=\"custom\"",
-        "-C",
-        "llvm-args=-misched-prera-direction=bottomup",
-        "-C",
-        "llvm-args=-misched-postra-direction=bottomup",
     ];
-    let rust_flags: Vec<_> =
-        rust_flags.into_iter().chain(args.rustflags.iter().map(String::as_str)).collect();
+
+    if version >= &semver::Version::new(1, 87, 0) {
+        rust_flags.extend([
+            "-C",
+            "llvm-args=-misched-prera-direction=bottomup",
+            "-C",
+            "llvm-args=-misched-postra-direction=bottomup",
+        ]);
+    }
+
+    rust_flags.extend(args.rustflags.iter().map(String::as_str));
     rust_flags.join("\x1f")
 }
 

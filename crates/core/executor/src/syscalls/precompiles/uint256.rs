@@ -21,11 +21,11 @@ impl Syscall for Uint256MulSyscall {
         let clk = rt.clk;
 
         let x_ptr = arg1;
-        if !x_ptr.is_multiple_of(4) {
+        if x_ptr % 4 != 0 {
             panic!();
         }
         let y_ptr = arg2;
-        if !y_ptr.is_multiple_of(4) {
+        if y_ptr % 4 != 0 {
             panic!();
         }
 
